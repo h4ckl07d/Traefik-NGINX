@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CYS 411 Assignment Webpage</title>
+    <style>
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            background-color: #f4f6f8;
+            margin: 0;
+            padding: 0;
+            text-align: center;
+        }
+
+        .container {
+            margin-top: 100px;
+            padding: 20px;
+        }
+
+        h1 {
+            font-size: 36px;
+            color: #1a1a1a;
+            margin-bottom: 20px;
+        }
+
+        p {
+            font-size: 18px;
+            color: #333;
+            max-width: 700px;
+            margin: 0 auto 15px auto;
+            line-height: 1.6;
+        }
+
+        .footer {
+            margin-top: 60px;
+            font-size: 14px;
+            color: #666;
+        }
+
+        .highlight {
+            font-weight: bold;
+            color: #0056b3;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1><strong>Welcome to CYS 411 Assignment Webpage</strong></h1>
+
+        <p>
+            This webpage is served from a containerized <span class="highlight">NGINX</span> web server.
+        </p>
+
+        <p>
+            The NGINX container is deployed behind <span class="highlight">Traefik</span>, which functions as a reverse proxy.
+            Traefik automatically discovers Docker services, routes traffic to the correct container,
+            and handles HTTPS termination using a self-signed certificate.
+        </p>
+
+        <p>
+            The architecture ensures secure routing, service isolation, and scalability using Docker Compose.
+            Only Traefik exposes ports to the public, while NGINX remains internally isolated within a Docker network.
+        </p>
+
+        <div class="footer">
+            CYS 411 — Containerized NGINX with Traefik Reverse Proxy
+        </div>
+    </div>
+
+</body>
+</html>

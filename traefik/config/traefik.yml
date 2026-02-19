@@ -1,0 +1,27 @@
+api:
+  dashboard: true          # Enable the Traefik dashboard
+  insecure: true           # Allow dashboard on port 8080 without auth (dev only)
+
+log:
+  level: INFO
+
+entryPoints:
+  web:
+    address: ":80"          # HTTP entrypoint
+    http:
+      redirections:
+        entryPoint:
+          to: websecure      # Force all HTTP → HTTPS
+          scheme: https
+
+  websecure:
+    address: ":443"          # HTTPS entrypoint
+
+providers:
+  docker:
+    exposedByDefault: false  # IMPORTANT: Only expose containers that have the traefik.enable=true label
+    network: webnet          # The Docker network Traefik should use to reach containers
+
+  file:
+    filename: /etc/traefik/dynamic.yml   # Path to dynamic config inside the container
+    watch: true

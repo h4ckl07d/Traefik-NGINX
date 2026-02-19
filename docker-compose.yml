@@ -1,0 +1,65 @@
+# docker-compose.yml
+
+version: "3.8"
+
+networks:
+  webnet:
+    # A custom isolated bridge network.
+    # Containers on this network can reach each other by service name.
+    # Nothing outside Docker can reach containers unless explicitly published.
+    driver: bridge
+
+services:
+
+  traefik:
+    image: traefik:v2.11
+    container_name: traefik
+    restart: unless-stopped
+    ports:
+      - "80:80"        # HTTP (will redirect to HTTPS)
+      - "443:443"      # HTTPS
+      - "8080:8080"    # Traefik Dashboard (remove in production)
+    volumes:
+      # Mount Docker socket so Traefik can watch for container events
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      # Mount our static config
+      - ./traefik/config/traefik.yml:/etc/traefik/traefik.yml:ro
+      # Mount our dynamic config
+      - ./traefik/config/dynamic.yml:/etc/traefik/dynamic.yml:ro
+      # Mount our self-signed certificates
+      - ./traefik/certs:/certs:ro
+    networks:
+      - webnet
+    labels:
+      - "traefik.enable=true"
+      # Protect the dashboard with a router
+      - "traefik.http.routers.dashboard.rule=Host(`traefik.localhost`)"
+      - "traefik.http.routers.dashboard.service=api@internal"
+      - "traefik.http.routers.dashboard.entrypoints=websecure"
+      - "traefik.http.routers.dashboard.tls=true"
+
+  nginx:
+    image: nginx:alpine
+    container_name: nginx-web
+    restart: unless-stopped
+    # NOTE: No 'ports' section here — NGINX is NOT exposed to the host directly.
+    # It is only reachable through Traefik on the webnet network.
+    volumes:
+      - ./nginx/html:/usr/share/nginx/html:ro
+    networks:
+      - webnet
+    labels:
+      # Tell Traefik to manage this container
+      - "traefik.enable=true"
+
+      # Define the router: match any request to localhost
+      - "traefik.http.routers.nginx.rule=Host(`localhost`)"
+
+      # This router listens on the websecure (HTTPS) entrypoint
+      - "traefik.http.routers.nginx.entrypoints=websecure"
+
+      # Enable TLS on this router
+      - "traefik.http.routers.nginx.tls=true"
+
+      # Tell Traefik which port NGINX is listening on internally
+      - "traefik.http.services.nginx.loadbalancer.server.port=80"
